@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repaso Parcial 2 — Bases de Datos 1 (SQL)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.8rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.98rem; }
+
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .nav-bar a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.15s;
+    }
+    .nav-bar a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .nav-bar a.cta {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto 60px;
+      padding: 0 18px;
+    }
+
+    section {
+      margin-bottom: 36px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .b-blue { background: var(--primary-soft); color: var(--primary); }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .alert {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      font-size: 0.92rem;
+      border-left: 4px solid;
+    }
+    .alert-warn { background: var(--amber-soft); border-color: var(--amber); }
+    .alert-danger { background: var(--red-soft); border-color: var(--red); }
+    .alert-ok { background: var(--green-soft); border-color: var(--green); }
+    .alert-info { background: var(--primary-soft); border-color: var(--primary); }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 13px 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      margin: 8px 0;
+    }
+    code {
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+
+    .kw { color: #60a5fa; font-weight: 600; }
+    .fn { color: #c084fc; }
+    .str { color: #86efac; }
+    .cm { color: #94a3b8; font-style: italic; }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .flow-step {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .flow-arrow { font-weight: 700; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 8px 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+    }
+    th { background: #f1f5f9; font-weight: 700; }
+
+    .exam-box {
+      background: var(--surface);
+      border: 2px solid #1e3a8a;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.08);
+    }
+    .exam-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .exam-sidebar {
+      position: sticky;
+      top: 66px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .exam-sidebar .schema-list {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.84rem;
+    }
+    @media (max-width: 860px) {
+      .exam-layout { grid-template-columns: 1fr; }
+      .exam-sidebar { position: static; }
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 20px 14px; }
+      header h1 { font-size: 1.35rem; }
+      header p { font-size: 0.88rem; }
+
+      .nav-bar {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .nav-bar a {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.82rem;
+        padding: 6px 11px;
+      }
+
+      main { padding: 0 12px; margin: 16px auto 40px; }
+      .grid-2 { grid-template-columns: 1fr; gap: 12px; }
+      .card { padding: 14px; }
+      .exam-box { padding: 14px; }
+      .section-title { font-size: 1.15rem; }
+
+      pre { font-size: 0.78rem; padding: 10px 12px; }
+      table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        font-size: 0.84rem;
+      }
+      .flow-step { font-size: 0.78rem; padding: 5px 9px; }
+    }
+    .schema-list div { margin: 4px 0; }
+    .pk { text-decoration: underline; font-weight: 700; color: var(--primary); }
+
+    .question {
+      border-top: 1px dashed var(--border);
+      padding: 14px 0;
+    }
+    .question:first-of-type { border-top: none; }
+    .q-num {
+      display: inline-block;
+      background: #1e3a8a;
+      color: #fff;
+      font-weight: 700;
+      width: 26px;
+      height: 26px;
+      line-height: 26px;
+      text-align: center;
+      border-radius: 50%;
+      margin-right: 8px;
+      font-size: 0.85rem;
+    }
+    textarea.practice {
+      width: 100%;
+      min-height: 76px;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.86rem;
+      resize: vertical;
+      background: #fcfdff;
+    }
+
+    @media print {
+      .nav-bar, textarea.practice { display: none; }
+      body { background: #fff; }
+      .card, .exam-box { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Bases de Datos 1 — Guía Visual + Parcial de Práctica</h1>
+  <p>Todo lo evaluado en los parciales de ORT (SQL Server / T-SQL) — Listo para repasar antes de dormir</p>
+</header>
+
+<nav class="nav-bar">
+  <a href="#express" class="cta">Repaso Express 8:00 AM</a>
+  <a href="#ddl">1. DDL (Crear tablas)</a>
+  <a href="#dml">2. Alter / Insert / Delete</a>
+  <a href="#dql-orden">3. Orden SQL y Joins</a>
+  <a href="#agregacion">4. Group By / Having / Count vs Max</a>
+  <a href="#especiales">5. Top / Distinct / Not In / Except</a>
+  <a href="#errores">6. Checklist final</a>
+</nav>
+
+<main>
+
+  <!-- REPASO EXPRESS 8:00 AM -->
+  <section id="express">
+    <h2 class="section-title">Repaso Express para las 8:00 AM (5 minutos)</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge b-red">Tus 5 claves de oro</span></h3>
+        <ul>
+          <li><strong><code>COUNT(*)</code> vs <code>MAX(col)</code>:</strong> "<em>mayor <strong>cantidad</strong> de X</em>" es <code>COUNT(*)</code> + <code>ORDER BY COUNT(*) DESC</code> con <code>TOP 1 WITH TIES</code>. <code>MAX(col)</code> solo busca el número más grande ya guardado (ej. mayor puntaje).</li>
+          <li><strong><code>NOT IN</code> completo:</strong> Siempre poné la columna <strong>antes</strong> del <code>NOT IN</code> y devolvé <strong>esa misma columna</strong> adentro:<br><code>WHERE c.idClub NOT IN (SELECT p.idClub ...)</code></li>
+          <li><strong>Fecha de hoy y años:</strong> La función es <code>GETDATE()</code> (no <code>GETDATETIME</code>). Siempre compará contra la columna de fecha:<br><code>YEAR(fecha) = YEAR(GETDATE())</code> (o <code>- 1</code> para año pasado).</li>
+          <li><strong><code>ALTER TABLE</code>:</strong> <code>ADD col TIPO</code> (sin <code>COLUMN</code>), <code>ALTER COLUMN col TIPO</code>, <code>DROP COLUMN col</code> (nunca <code>DELETE</code> para borrar columnas).</li>
+          <li><strong>Comas:</strong> Van entre columnas en <code>CREATE TABLE</code>, <code>SELECT</code> y <code>GROUP BY</code>. <strong>Nunca</strong> al final de <code>INNER JOIN</code>, <code>WHERE</code> ni antes de <code>);</code>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge b-green">¿Qué pide la letra? &rarr; Qué escribo</span></h3>
+        <table>
+          <tr><th>Frase en el parcial</th><th>Qué va en SQL</th></tr>
+          <tr><td>"mayor / menor <strong>cantidad</strong> de..."</td><td><code>SELECT TOP 1 WITH TIES ... COUNT(*)</code> + <code>ORDER BY COUNT(*) DESC/ASC</code></td></tr>
+          <tr><td>"más de N" / "N o más"</td><td><code>HAVING COUNT(*) &gt; N</code> / <code>&gt;= N</code></td></tr>
+          <tr><td>"sin repetir"</td><td><code>SELECT DISTINCT ...</code></td></tr>
+          <tr><td>"hizo A pero <strong>no</strong> B" / "nunca"</td><td><code>WHERE id NOT IN (...)</code> o <code>EXCEPT</code></td></tr>
+          <tr><td>"durante el año en curso"</td><td><code>YEAR(fecha) = YEAR(GETDATE())</code></td></tr>
+          <tr><td>"durante el pasado año"</td><td><code>YEAR(fecha) = YEAR(GETDATE()) - 1</code></td></tr>
+          <tr><td>"toda la información de X" (con <code>GROUP BY</code>)</td><td>Listar todas las columnas de X en <code>SELECT</code> y <code>GROUP BY</code> (nunca <code>GROUP BY x.*</code>)</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 1: DDL -->
+  <section id="ddl">
+    <h2 class="section-title">1. DDL — Creación de Tablas (<code>CREATE TABLE</code>)</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge b-blue">Estructura</span> Reglas de sintaxis</h3>
+        <ul>
+          <li><strong>Comas:</strong> Todas las líneas terminan en <code>,</code> <strong>menos la última</strong> antes del <code>);</code>.</li>
+          <li><strong>Primary Key:</strong> Sus columnas siempre llevan <code>NOT NULL</code>.</li>
+          <li><strong>Foreign Key:</strong> El nombre de la tabla y columna en <code>REFERENCES</code> debe existir y coincidir con la PK de la tabla padre.</li>
+          <li><strong>Orden:</strong> Creá primero las tablas padre (sin FK) y después las hijas.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge b-purple">Restricciones</span> Palabras clave</h3>
+        <table>
+          <tr><th>Qué pide la letra</th><th>Cómo se escribe</th></tr>
+          <tr><td>Autonumérico / Autoincremental</td><td><code>id INT IDENTITY(1,1) NOT NULL</code></td></tr>
+          <tr><td>Clave alternativa (AK) / Sin repetir</td><td><code>correo VARCHAR(60) UNIQUE</code></td></tr>
+          <tr><td>Lista fija de valores</td><td><code>CHECK (tipo IN ('a', 'b', 'c'))</code></td></tr>
+          <tr><td>Rango numérico</td><td><code>CHECK (puntaje BETWEEN 0 AND 10)</code></td></tr>
+          <tr><td>Mayor que cero</td><td><code>CHECK (creditos &gt; 0)</code></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="alert alert-warn">
+      <strong>Ojo con <code>IDENTITY(1,1)</code>:</strong> Solo se pone en la <strong>PK de su propia tabla</strong> (ej. en <code>EQUIPOS</code>). <strong>NUNCA</strong> en la columna <code>idEquipo</code> cuando es Foreign Key en otra tabla (como <code>PLATOS</code>).
+    </div>
+
+    <pre><code><span class="kw">CREATE TABLE</span> PLATOS (
+    idPlato <span class="kw">INT NOT NULL</span>,
+    nombrePlato <span class="kw">VARCHAR</span>(50) <span class="kw">NOT NULL</span>,
+    tipo <span class="kw">VARCHAR</span>(20) <span class="kw">CHECK</span> (tipo <span class="kw">IN</span> (<span class="str">'entrada'</span>, <span class="str">'principal'</span>, <span class="str">'postre'</span>)),
+    idEquipo <span class="kw">INT NOT NULL</span>,
+    <span class="kw">PRIMARY KEY</span> (idPlato),
+    <span class="kw">FOREIGN KEY</span> (idEquipo) <span class="kw">REFERENCES</span> EQUIPOS(idEquipo)
+);</code></pre>
+  </section>
+
+  <!-- SECCIÓN 2: ALTER / INSERT / DELETE -->
+  <section id="dml">
+    <h2 class="section-title">2. Modificaciones de Tablas e Inserciones</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge b-amber">ALTER TABLE</span> Cambiar estructura</h3>
+        <pre><code><span class="cm">-- Agregar columna</span>
+<span class="kw">ALTER TABLE</span> Estudiante <span class="kw">ADD</span> FechaIngreso <span class="kw">DATE</span>;
+
+<span class="cm">-- Cambiar tipo o largo</span>
+<span class="kw">ALTER TABLE</span> Equipos <span class="kw">ALTER COLUMN</span> colorDistintivo <span class="kw">VARCHAR</span>(25);
+
+<span class="cm">-- Eliminar columna</span>
+<span class="kw">ALTER TABLE</span> Cuadrillas <span class="kw">DROP COLUMN</span> ColorDistintivo;</code></pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge b-green">INSERT / DELETE</span> Datos</h3>
+        <pre><code><span class="cm">-- Si la PK es IDENTITY, NO se pone en el INSERT</span>
+<span class="kw">INSERT INTO</span> Curso (NombreCurso, Creditos)
+<span class="kw">VALUES</span> (<span class="str">'Base de Datos 1'</span>, 8);
+
+<span class="cm">-- Fecha de hoy: GETDATE() | Texto: 'YYYY-MM-DD'</span>
+<span class="kw">INSERT INTO</span> Inscripcion (FechaInscripcion, IDEstudiante, ID_Curso)
+<span class="kw">VALUES</span> (<span class="fn">GETDATE</span>(), 1, 1);
+
+<span class="cm">-- Borrar (¡siempre con WHERE!)</span>
+<span class="kw">DELETE FROM</span> Curso <span class="kw">WHERE</span> Creditos &lt; 10;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: ORDEN Y JOINS -->
+  <section id="dql-orden">
+    <h2 class="section-title">3. DQL — Orden de Escritura, <code>JOIN</code> y Fechas</h2>
+    <div class="card">
+      <h3>Orden obligatorio al escribir una consulta</h3>
+      <div class="flow">
+        <div class="flow-step">1. SELECT (DISTINCT / TOP)</div><span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">2. FROM</div><span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">3. INNER JOIN ... ON</div><span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">4. WHERE</div><span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">5. GROUP BY</div><span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">6. HAVING</div><span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">7. ORDER BY</div>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <strong>Regla de los <code>JOIN</code>:</strong>
+          <ul>
+            <li>Si necesitás columnas de <strong>N</strong> tablas, hacés <code>1 FROM + (N - 1) INNER JOIN</code>.</li>
+            <li>Si necesitás unir la misma tabla dos veces (ej. empleado y líder de cuadrilla), usás <strong>dos alias distintos</strong> (<code>e1</code> y <code>e2</code>).</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Fechas con <code>GETDATE()</code>:</strong>
+          <ul>
+            <li>Año en curso: <code><span class="fn">YEAR</span>(fecha) = <span class="fn">YEAR</span>(<span class="fn">GETDATE</span>())</code></li>
+            <li>Año pasado: <code><span class="fn">YEAR</span>(fecha) = <span class="fn">YEAR</span>(<span class="fn">GETDATE</span>()) - 1</code></li>
+            <li>Posterior a 1995: <code><span class="fn">YEAR</span>(fecha) &gt; 1995</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: GROUP BY / HAVING / AGREGACIÓN -->
+  <section id="agregacion">
+    <h2 class="section-title">4. <code>GROUP BY</code>, <code>HAVING</code> y Funciones de Agregación</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge b-purple">Funciones</span> ¿Cuál usar?</h3>
+        <table>
+          <tr><th>Función</th><th>Qué hace</th></tr>
+          <tr><td><code>COUNT(*)</code></td><td>Cuenta <strong>cantidad de filas</strong> en cada grupo (ej. "cantidad de jugadores / premios").</td></tr>
+          <tr><td><code>SUM(col)</code></td><td><strong>Suma</strong> los valores numéricos de la columna (ej. "total de puntos / kilos").</td></tr>
+          <tr><td><code>AVG(col)</code></td><td>Calcula el <strong>promedio</strong>.</td></tr>
+          <tr><td><code>MIN(col)</code> / <code>MAX(col)</code></td><td>Devuelve el valor numérico <strong>mínimo</strong> o <strong>máximo</strong> guardado en esa columna (nunca cuenta filas).</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge b-red">Regla de oro</span> <code>WHERE</code> vs <code>HAVING</code></h3>
+        <ul>
+          <li><strong><code>WHERE</code>:</strong> Filtra <strong>filas individuales</strong> <em>antes</em> de agrupar. Se usa con columnas normales (<code>tipo = 'postre'</code>, <code>YEAR(fecha) = 2025</code>).</li>
+          <li><strong><code>HAVING</code>:</strong> Filtra <strong>grupos ya armados</strong> <em>después</em> del <code>GROUP BY</code>. Se usa con funciones (<code>COUNT(*) &gt; 1</code>, <code>SUM(kilos) &gt; 1000</code>, <code>MIN(puntaje) &gt;= 8</code>).</li>
+          <li><strong>Todo lo que esté en <code>SELECT</code> que NO sea función de agregación</strong> tiene que ir en el <code>GROUP BY</code> (incluí el ID para no mezclar nombres repetidos).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: ESPECIALES -->
+  <section id="especiales">
+    <h2 class="section-title">5. <code>TOP</code>, <code>DISTINCT</code>, <code>NOT IN</code> y <code>EXCEPT</code></h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge b-blue">TOP N vs TOP 1 WITH TIES</span></h3>
+        <p><strong><code>TOP 3</code>:</strong> Trae exactamente 3 filas (ej: "los 3 platos con mejor puntaje").</p>
+        <p><strong><code>TOP 1 WITH TIES</code>:</strong> Trae el 1.º puesto <strong>y todos los empates</strong> (ej: "las murgas con mayor cantidad").</p>
+        <div class="alert alert-info">
+          <strong>Obligatorio:</strong> <code>WITH TIES</code> siempre exige <code>ORDER BY</code> (<code>DESC</code> para mayor, <code>ASC</code> para menor).
+        </div>
+        <pre><code><span class="kw">SELECT TOP</span> 1 <span class="kw">WITH TIES</span> m.nombre, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cant
+<span class="kw">FROM</span> Murgas m
+<span class="kw">INNER JOIN</span> MurgaMurguista mm <span class="kw">ON</span> m.codMurga = mm.codMurga
+<span class="kw">GROUP BY</span> m.codMurga, m.nombre
+<span class="kw">ORDER BY</span> <span class="fn">COUNT</span>(*) <span class="kw">DESC</span>;</code></pre>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge b-green">NOT IN vs EXCEPT</span> ("Hizo A pero NO B")</h3>
+        <p><strong><code>NOT IN</code>:</strong> Afuera filtrás una columna; adentro devolvés <strong>esa misma columna</strong> con los casos a excluir.</p>
+        <pre><code><span class="kw">SELECT DISTINCT</span> e.idEquipo, e.nombreEquipo
+<span class="kw">FROM</span> Equipos e
+<span class="kw">WHERE</span> e.idEquipo <span class="kw">NOT IN</span> (
+    <span class="kw">SELECT</span> p.idEquipo <span class="kw">FROM</span> Platos p
+    <span class="kw">INNER JOIN</span> Puntajes pu <span class="kw">ON</span> p.idPlato = pu.idPlato
+    <span class="kw">WHERE</span> pu.puntaje &lt; 8
+);</code></pre>
+        <p><strong><code>EXCEPT</code>:</strong> Resta dos <code>SELECT</code> con <strong>exactamente las mismas columnas</strong> (ideal para "hizo A pero no B").</p>
+        <pre><code><span class="kw">SELECT</span> codEmp, nomEmp <span class="kw">FROM</span> ... <span class="kw">WHERE</span> tipo = <span class="str">'jalapeño'</span>
+<span class="kw">EXCEPT</span>
+<span class="kw">SELECT</span> codEmp, nomEmp <span class="kw">FROM</span> ... <span class="kw">WHERE</span> tipo = <span class="str">'carolina'</span>;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 6: ERRORES TÍPICOS -->
+  <section id="errores">
+    <h2 class="section-title">6. Checklist Anti-Errores (Para revisar antes de entregar)</h2>
+    <div class="alert alert-danger">
+      <ul>
+        <li>¿Dejé una coma sobrante antes de <code>);</code> o me faltó una coma entre columnas del <code>CREATE TABLE</code>?</li>
+        <li>¿Puse <code>GROUP BY tabla.*</code>? <strong>Error:</strong> en <code>GROUP BY</code> hay que escribir las columnas una por una.</li>
+        <li>¿Puse una condición con <code>SUM</code> / <code>COUNT</code> / <code>AVG</code> en el <code>WHERE</code>? <strong>Error:</strong> va en el <code>HAVING</code>.</li>
+        <li>¿En <code>NOT IN (...)</code> la columna de afuera coincide con la columna que devuelve el <code>SELECT</code> de adentro?</li>
+        <li>¿Comparé una fecha directo contra un número (<code>fecha &gt; 1995</code>)? <strong>Error:</strong> usar <code>YEAR(fecha) &gt; 1995</code>.</li>
+        <li>¿Me fijé si dice <strong>"más de"</strong> (<code>&gt;</code>) o <strong>"por lo menos / o más"</strong> (<code>&gt;=</code>)?</li>
+        <li>¿Usé <code>TOP 1 WITH TIES</code> sin <code>ORDER BY</code>? <strong>Error:</strong> siempre poner <code>ORDER BY ... DESC/ASC</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
